@@ -59,8 +59,12 @@ function main(): void {
   }
 
   // A fresh output directory, so the two grader runs write the same bytes.
-  rmSync(OUT_DIR, { recursive: true, force: true });
+  // Never delete OUT_DIR itself: in the grader it is a root-owned mountpoint
+  // and this program runs as an unprivileged user (EPERM). Clear its entries.
   mkdirSync(OUT_DIR, { recursive: true });
+  for (const name of readdirSync(OUT_DIR)) {
+    rmSync(join(OUT_DIR, name), { recursive: true, force: true });
+  }
 
   const gameFiles = copyTree(gameDir, join(OUT_DIR, "game"));
   const shotFiles = copyTree(shotsDir, join(OUT_DIR, "screenshots"));
